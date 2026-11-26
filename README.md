@@ -95,11 +95,23 @@ flowchart LR
 
 ---
 
-## Quick Setup & Running Instructions
+## Docker Setup & Best Alternatives When Running From GitHub (Without Local Docker)
 
-### Option 1: Without Docker on Windows (One-Command Local Runner)
-Runs PostgreSQL 16, Mailpit, migrations, React build, and FastAPI server natively (no Docker Desktop required):
+This repository ships with full Docker support ([Dockerfile](Dockerfile) + [docker-compose.yml](docker-compose.yml)), **and** cloud/local alternatives so you never need Docker installed on your own laptop:
+
+### 1. Best Alternative When Not Running on Your Local Machine (GitHub → Render + Neon Cloud)
+This is what powers the live link `https://ledgerline-jygl.onrender.com`:
+- **How the app builds & runs without local Docker:** Render connects directly to `https://github.com/SrijanSingh2006/Leadgerline`, executes the multi-stage [Dockerfile](Dockerfile) in **Render's cloud builders** (compiling the React + Vite frontend and packaging FastAPI + Python 3.13), and runs [scripts/render_start.sh](scripts/render_start.sh) to apply pending SQL migrations and start Uvicorn behind HTTPS.
+- **Database (`postgres` container replacement):** Replaced by managed **Neon PostgreSQL 18** (`DATABASE_URL` and `MIGRATION_DATABASE_URL` environment variables on Render).
+- **Scheduled Jobs (`scheduler` container replacement):** On cloud deployments where your local machine is off, scheduled reconciliation runs (`python backend/app/jobs/reconcile_job.py`) can be triggered via a **Render Cron Job** or a **GitHub Actions `schedule` (`cron`)** workflow passing `DATABASE_URL` as a GitHub Secret.
+- **Password Reset Email (`mailpit` container replacement):** Mailpit is a local dev SMTP sink (`127.0.0.1:1025`). In cloud production, set `SMTP_HOST`, `SMTP_PORT=587`, `SMTP_USE_TLS=true`, `SMTP_USERNAME`, and `SMTP_PASSWORD` (e.g., Brevo, Resend, or Gmail App Password).
+
+> **Deploying your own fork on Render (`render.yaml`):** Use `https://render.com/deploy?repo=https://github.com/SrijanSingh2006/Leadgerline`. If your Render workspace already uses its single free Render Postgres slot, keep using a free [Neon](https://neon.tech) PostgreSQL 16+ database and pass its connection string as `DATABASE_URL` and `MIGRATION_DATABASE_URL`.
+
+### 2. Local Machine Alternative Without Docker (Windows / Linux)
+If running locally without Docker Desktop, use the native launchers:
 ```powershell
+# Windows (auto-manages portable PostgreSQL 16 + Mailpit + migrations + React build + FastAPI)
 powershell -ExecutionPolicy Bypass -File scripts\start_local.ps1
 # Optional: include background scheduler daemon
 powershell -ExecutionPolicy Bypass -File scripts\start_local.ps1 -WithScheduler
@@ -108,19 +120,14 @@ Linux/macOS equivalent (requires local PostgreSQL 16+):
 ```bash
 chmod +x scripts/start_local.sh && ./scripts/start_local.sh
 ```
-Open `http://127.0.0.1:8000` (and Mailpit at `http://127.0.0.1:8025`).
+Open `http://127.0.0.1:8000` (Mailpit inbox at `http://127.0.0.1:8025`).
 
-### Option 2: With Docker Compose
+### 3. Docker Compose (For Any Machine or VM With Docker Installed)
 ```bash
 cp .env.example .env
 docker compose up --build -d
 ```
-Open `http://localhost:8000` (Mailpit at `http://localhost:8025`).
-
-### Option 3: Cloud Deployment Without Local Docker (Render)
-1. Fork/push this repository to GitHub.
-2. Open `https://render.com/deploy?repo=https://github.com/SrijanSingh2006/Leadgerline` (or **New → Blueprint** in Render).
-3. If your Render account already uses its 1 free Render Postgres slot, point `DATABASE_URL` and `MIGRATION_DATABASE_URL` to a free [Neon](https://neon.tech) PostgreSQL 16 database, and set `APP_BASE_URL`, `CORS_ALLOWED_ORIGINS`, and optional TLS SMTP credentials (`SMTP_HOST`, `SMTP_PORT=587`, `SMTP_USE_TLS=true`).
+Starts all 5 services (`postgres`, `mailpit`, `migrate`, `app`, `scheduler`) at `http://localhost:8000` (Mailpit at `http://localhost:8025`).
 
 ---
 
