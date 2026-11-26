@@ -1,0 +1,14 @@
+[project]
+name = "ledgerline-backend"
+version = "1.0.0"
+description = "Ledgerline Three-Way Payment Reconciliation & Revenue Leakage Engine"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-v --tb=short"
+
+[tool.ruff]
+line-length = 105
+target-version = "py312"

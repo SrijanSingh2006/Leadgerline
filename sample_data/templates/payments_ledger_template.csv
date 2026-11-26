@@ -1,0 +1,2 @@
+source_entry_id,merchant_id,gateway,payment_reference,payment_date,payment_channel,gross_amount,refund_amount,currency
+LED-SAMPLE-001,M_RETAIL_01,RAZORPAY,RZP-PAY-0001,2026-11-10,UPI,1000.00,0.00,INR

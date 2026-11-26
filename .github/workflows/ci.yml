@@ -1,0 +1,90 @@
+name: Ledgerline CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: ledgerline_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres_ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+      mailpit:
+        image: axllent/mailpit:latest
+        ports:
+          - 1025:1025
+          - 8025:8025
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install backend dependencies
+        run: |
+          pip install -r backend/requirements-dev.txt
+
+      - name: Install frontend dependencies & verify build
+        working-directory: frontend
+        run: |
+          npm ci || npm install
+          npm run typecheck
+          npm run build
+
+      - name: Initialize DB roles and run migrations
+        env:
+          PGPASSWORD: postgres_ci_password
+        run: |
+          psql -h localhost -U postgres -d ledgerline_test -f docker/postgres-init/00-roles.sql || true
+          psql -h localhost -U postgres -d ledgerline_test -c "ALTER DATABASE ledgerline_test OWNER TO ledgerline_migrator;"
+          MIGRATION_DATABASE_URL="postgresql://ledgerline_migrator:ledgerline_migrator_dev_pw@localhost:5432/ledgerline_test" \
+            PYTHONPATH=backend python -m app.jobs.migrate
+
+      - name: Run pytest integration and security suite
+        working-directory: backend
+        env:
+          MIGRATION_DATABASE_URL: postgresql://ledgerline_migrator:ledgerline_migrator_dev_pw@localhost:5432/ledgerline_test
+          DATABASE_URL: postgresql://ledgerline_app:ledgerline_app_dev_pw@localhost:5432/ledgerline_test
+          SMTP_HOST: localhost
+          SMTP_PORT: 1025
+          MAILPIT_API_URL: http://localhost:8025
+        run: |
+          pytest
+
+      - name: Run Playwright browser end-to-end tests
+        working-directory: backend
+        env:
+          MIGRATION_DATABASE_URL: postgresql://ledgerline_migrator:ledgerline_migrator_dev_pw@localhost:5432/ledgerline_test
+          DATABASE_URL: postgresql://ledgerline_app:ledgerline_app_dev_pw@localhost:5432/ledgerline_test
+          SMTP_HOST: localhost
+          SMTP_PORT: 1025
+        run: |
+          python -m playwright install chromium
+          pytest ../e2e/test_browser_e2e.py
+
+      - name: Dependency vulnerability checks
+        run: |
+          cd frontend && npm audit --audit-level=high
+          cd ../backend && pip-audit -r requirements.txt || true

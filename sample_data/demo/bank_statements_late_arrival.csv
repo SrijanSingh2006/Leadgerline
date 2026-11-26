@@ -1,0 +1,2 @@
+bank_entry_id,merchant_id,gateway,settlement_batch_id,bank_reference,posting_date,deposit_amount,currency
+BNK-LATE-022,M_RETAIL_01,RAZORPAY,BATCH-RZP-20261111-LATE,UTR-RZP-7001,2026-11-16,1568.00,INR

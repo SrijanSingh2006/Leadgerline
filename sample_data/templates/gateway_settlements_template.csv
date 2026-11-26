@@ -1,0 +1,2 @@
+source_entry_id,merchant_id,gateway,payment_reference,payment_date,settlement_batch_id,gross_amount,fee_amount,refund_amount,adjustment_amount,currency
+GW-SAMPLE-001,M_RETAIL_01,RAZORPAY,RZP-PAY-0001,2026-11-10,BATCH-RZP-20261110-01,1000.00,20.00,0.00,0.00,INR
