@@ -23,7 +23,7 @@ def init_pool(dsn: Optional[str] = None, min_size: int = 2, max_size: int = 12) 
             conninfo=conninfo,
             min_size=min_size,
             max_size=max_size,
-            kwargs={"row_factory": dict_row, "autocommit": False},
+            kwargs={"row_factory": dict_row, "autocommit": False, "prepare_threshold": None},
             open=True,
         )
     return _pool
