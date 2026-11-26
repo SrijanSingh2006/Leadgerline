@@ -10,13 +10,10 @@ Ledgerline is a full-stack financial operations and data analytics platform buil
 
 ## Links & Deployment Status
 
+- **Live Deployed Application (Render + Neon PostgreSQL):** `https://ledgerline-jygl.onrender.com` *(Free-tier Render web instances sleep after 15 minutes of inactivity; the first request may take ~30–50 seconds to cold-start.)*
+  - **Pre-Seeded Synthetic Demo Account:** `demo.analyst@example.com` / `LedgerlineDemo#2026` *(or register your own isolated workspace at `https://ledgerline-jygl.onrender.com/register`)*
 - **GitHub Repository:** `https://github.com/SrijanSingh2006/Leadgerline`
-- **Live Local Server (Single Origin UI + API):** `http://127.0.0.1:8000` (Mailpit inbox: `http://127.0.0.1:8025`)
-  - Demo login (when seeded locally): `demo.analyst@example.com` / `LedgerlineDemo#2026`
-- **Cloud Deployment (Render Blueprint — No Local Docker Needed):**
-  - Validated `render.yaml` included (`render blueprints validate ./render.yaml` → `"valid": true`).
-  - **Note:** Automated cloud provisioning was blocked by Render's free-tier quota (`400: cannot have more than one active free tier database` on the connected Render account). To deploy live on Render with a free external Postgres (e.g., [Neon](https://neon.tech)) or an available Render Postgres slot, use:
-    `https://render.com/deploy?repo=https://github.com/SrijanSingh2006/Leadgerline`
+- **Local Development URL (when running locally):** `http://127.0.0.1:8000` (Mailpit inbox: `http://127.0.0.1:8025`)
 
 ---
 

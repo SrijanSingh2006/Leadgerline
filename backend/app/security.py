@@ -99,13 +99,19 @@ def sanitize_filename(filename: str) -> str:
 
 def verify_request_origin(request: Request) -> None:
     """Validate Origin/Referer header on state-changing browser requests."""
+    import os
+
     settings = get_settings()
     allowed = set(settings.allowed_origins_list)
     allowed.add(settings.app_base_url.rstrip("/"))
-    # Also allow the request's own host origin when running locally on arbitrary test port
+    render_url = os.environ.get("RENDER_EXTERNAL_URL", "").strip().rstrip("/")
+    if render_url:
+        allowed.add(render_url)
+    # Also allow the request's own host origin (honoring reverse proxy TLS proto)
     host_header = request.headers.get("host")
     if host_header:
-        scheme = request.url.scheme or "http"
+        fwd_proto = request.headers.get("x-forwarded-proto", "").split(",")[0].strip()
+        scheme = fwd_proto or request.url.scheme or "http"
         allowed.add(f"{scheme}://{host_header}")
 
     origin = request.headers.get("origin")
